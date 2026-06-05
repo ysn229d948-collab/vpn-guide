@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Свой VPN за 30 минут — гайд для чайника (Aeza + Claude Code)</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --card2:#1e222c; --line:#2a2f3a;
+    --tx:#e7ebf2; --mut:#9aa4b2; --cyan:#15c2cb; --cyan2:#0bdcd0;
+    --red:#e61e28; --green:#28c76f; --amber:#ffb020; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;font-size:17px}
+  .wrap{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:linear-gradient(135deg,#0c3b3e,#0f1115 70%);
+    border:1px solid var(--line);border-radius:22px;padding:40px 34px;margin-bottom:34px;box-shadow:var(--shadow)}
+  .badge{display:inline-block;background:rgba(21,194,203,.15);color:var(--cyan2);
+    border:1px solid rgba(21,194,203,.4);padding:5px 14px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.3px;margin-bottom:14px}
+  h1{font-size:34px;line-height:1.15;margin:6px 0 12px}
+  h1 .ac{color:var(--cyan2)}
+  .sub{color:var(--mut);font-size:18px;margin:0}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .chip{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mut)}
+  .chip b{color:var(--tx)}
+  h2{font-size:24px;margin:46px 0 6px;display:flex;align-items:center;gap:12px}
+  .stepnum{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--cyan);
+    color:#062326;font-weight:800;font-size:19px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(21,194,203,.4)}
+  h3{font-size:19px;margin:26px 0 6px}
+  p{margin:10px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin:16px 0;box-shadow:var(--shadow)}
+  a.btn{display:inline-block;background:var(--cyan);color:#062326;text-decoration:none;font-weight:700;
+    padding:13px 22px;border-radius:12px;margin:8px 0;transition:.15s;box-shadow:0 6px 18px rgba(21,194,203,.35)}
+  a.btn:hover{transform:translateY(-1px);background:var(--cyan2)}
+  a.link{color:var(--cyan2)}
+  img.shot{width:100%;border-radius:14px;border:1px solid var(--line);margin:14px 0;display:block;box-shadow:var(--shadow)}
+  .cap{color:var(--mut);font-size:14px;text-align:center;margin:-4px 0 18px}
+  code,kbd{background:#0b0d11;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:14px;font-family:Menlo,Monaco,Consolas,"Courier New",monospace;color:#cfe9ea}
+  pre{background:#0b0d11;border:1px solid var(--line);border-radius:14px;padding:16px 18px;overflow:auto;font-size:14px}
+  pre code{background:none;border:none;padding:0;color:#d6f3f4;display:block;white-space:pre}
+  .callout{border-radius:14px;padding:16px 18px;margin:16px 0;border:1px solid}
+  .c-warn{background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.45)}
+  .c-gold{background:rgba(21,194,203,.07);border-color:rgba(21,194,203,.45)}
+  .c-bad{background:rgba(230,30,40,.08);border-color:rgba(230,30,40,.45)}
+  .c-ok{background:rgba(40,199,111,.08);border-color:rgba(40,199,111,.45)}
+  .callout b{color:var(--tx)}
+  .ph{border:2px dashed var(--cyan);border-radius:14px;background:repeating-linear-gradient(45deg,#13161c,#13161c 12px,#171b22 12px,#171b22 24px);
+    padding:26px;text-align:center;color:var(--cyan2);font-weight:600;margin:16px 0}
+  .ph small{display:block;color:var(--mut);font-weight:400;margin-top:6px}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{background:var(--card2);color:var(--tx)}
+  td b{color:var(--tx)}
+  .arrow{color:var(--red);font-weight:800}
+  ul{margin:10px 0;padding-left:22px}
+  li{margin:6px 0}
+  .foot{color:var(--mut);font-size:14px;margin-top:50px;border-top:1px solid var(--line);padding-top:20px}
+  .kpill{display:inline-block;background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-family:Menlo,Monaco,Consolas,"Courier New",monospace;font-size:13px;color:#cfe9ea}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:620px){.grid2{grid-template-columns:1fr}h1{font-size:27px}}
+  .grid2>*{min-width:0}
+  .grid2 pre{font-size:13px}
+  .grid2 pre code{white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">★ ПРОВЕРЕНО НА ПРАКТИКЕ · РОССИЯ 2026</span>
+  <h1>Свой <span class="ac">VPN</span> за 30 минут.<br>Настраивает <span class="ac">Claude</span>, ты только нажимаешь кнопки.</h1>
+  <p class="sub">Личный сервер с протоколом <b>VLESS&nbsp;Reality</b> — тем, что в 2026 реально пробивает блокировки в РФ. Без домена, без Cloudflare, без «купил подписку и не работает». Работает на iPhone, Mac и Windows.</p>
+  <div class="meta">
+    <span class="chip">⏱ <b>~30 минут</b></span>
+    <span class="chip">💳 <b>~600 ₽/мес</b> (карта «Мир»/СБП)</span>
+    <span class="chip">🧠 Технику делает <b>Claude Code</b></span>
+    <span class="chip">📱 <b>iPhone · Mac · Windows</b></span>
+  </div>
+</header>
+
+<div class="card">
+  <h3 style="margin-top:4px">Что мы сделаем (по-простому)</h3>
+  <p>Ты заводишь аккаунт на хостинге <b>Aeza</b>, пополняешь баланс и берёшь <b>API-ключ</b> (это «пульт» от твоего аккаунта). Отдаёшь ключ <b>Claude</b> в терминале — и он сам арендует сервер за границей, ставит на него VPN, проверяет, что он пробивает блокировку, и выдаёт тебе <b>QR-код</b>. Ты сканируешь QR в приложении <b>Hiddify</b> на телефоне — и всё работает.</p>
+  <div class="callout c-warn">
+    <b>Почему не TurboVPN и не схема с доменом Cloudflare?</b><br>
+    Бесплатные VPN (TurboVPN и пр.) в РФ нестабильны и постоянно отваливаются. А схемы «купи домен + Cloudflare» в 2026 <b>мертвы</b>: РКН душит весь трафик через Cloudflare. Поэтому — <b>свой сервер + VLESS Reality</b>. Это сегодня самый надёжный путь (обход ~99,5%).
+  </div>
+</div>
+
+<div class="card" style="border-color:rgba(255,176,32,.55)">
+  <h3 style="margin-top:4px">⚠️ Перед стартом: временный VPN, чтобы запустить Claude</h3>
+  <p>Тонкий момент, который ломает всю затею, если про него не знать: <b>сам Claude Code (сервис Anthropic) из России без VPN не открывается.</b> Получается замкнутый круг — чтобы Claude поднял тебе VPN, нужен уже какой-то VPN.</p>
+  <p><b>Решение — временный VPN всего на ~30 минут настройки:</b></p>
+  <ul>
+    <li>Поставь из App&nbsp;Store / магазина любой <b>бесплатный VPN</b> (например, <b>TurboVPN</b>) и включи <b>пробный период</b> или бесплатный режим.</li>
+    <li>Через него Claude Code установится и заработает — и ты поднимешь свой <b>постоянный</b> сервер.</li>
+    <li>После настройки временный VPN <b>отключи, а пробную подписку отмени/удали</b>, чтобы не списали деньги. Дальше пользуешься уже своим VPN.</li>
+  </ul>
+  <div class="callout c-ok">Шаги <b>1–3</b> (регистрация на Aeza, баланс, API-ключ) можно сделать <b>и без VPN</b> — сайт Aeza в России открывается. Временный VPN нужен только начиная с <b>шага&nbsp;4</b> (запуск Claude).</div>
+</div>
+
+<!-- STEP 1 -->
+<h2><span class="stepnum">1</span> Регистрация на Aeza</h2>
+<div class="card">
+  <p>Открой сайт по кнопке ниже и нажми справа вверху <b>«Вход / Регистрация»</b>. Зарегистрируйся по почте.</p>
+  <a class="btn" href="https://aeza.net/?ref=867685" target="_blank">→ Открыть Aeza и зарегистрироваться</a>
+  <img class="shot" src="img/01-register.png" alt="Главная Aeza, кнопка Вход/Регистрация">
+  <p class="cap"><span class="arrow">красная стрелка</span> → кнопка «Вход / Регистрация» в правом верхнем углу</p>
+</div>
+
+<!-- STEP 2 -->
+<h2><span class="stepnum">2</span> Пополни баланс (~600 ₽)</h2>
+<div class="card">
+  <p>Слева вверху виден <b>баланс</b>. Нажми оранжевую кнопку <b>«б +»</b> рядом с балансом (или раздел <b>«финансы»</b> в меню) и пополни на <b>~600 ₽</b> — хватит на месяц сервера с запасом. Способы: <b>СБП</b>, карта <b>«Мир»</b>, криптовалюта.</p>
+  <img class="shot" src="img/05-balance.png" alt="Баланс и кнопка пополнения в панели Aeza" style="max-width:320px;margin-left:auto;margin-right:auto">
+  <p class="cap"><span class="arrow">красным</span> → кнопка пополнения «б +» и раздел «финансы»</p>
+  <div class="callout c-warn"><b>Важно:</b> сначала деньги на балансе, потом сервер. Без баланса заказ через API не пройдёт.</div>
+</div>
+
+<!-- STEP 3 -->
+<h2><span class="stepnum">3</span> Получи API-ключ Aeza</h2>
+<div class="card">
+  <p>API-ключ — это «пульт» от аккаунта, по нему Claude арендует и настроит сервер. В меню слева открой <b>«настройки»</b> → сверху вкладку <b>«API ключи»</b>:</p>
+  <img class="shot" src="img/03-api-tab.png" alt="Настройки → вкладка API ключи">
+  <p class="cap"><span class="arrow">красным</span> → пункт «настройки» слева и вкладка «API ключи» сверху</p>
+  <p>Впиши любое имя ключа в поле <b>«новый api-ключ»</b> и нажми <b>«добавить»</b>. Скопируй появившийся ключ.</p>
+  <img class="shot" src="img/04-api-create.png" alt="Создание API-ключа кнопкой добавить">
+  <p class="cap"><span class="arrow">красным</span> → кнопка «добавить» (ключ передаётся в заголовке <code>X-API-Key</code>)</p>
+  <div class="callout c-bad">
+    <b>🔒 Ключ — как пароль.</b> Никому не показывай, не выкладывай в чаты/скрины публично. По нему можно тратить твой баланс. Если засветил — удали ключ в панели и создай новый.
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<h2><span class="stepnum">4</span> Поставь Claude Code в терминал</h2>
+<div class="card">
+  <div class="callout c-warn" style="margin-top:0"><b>Напоминание:</b> с этого шага нужен включённый <b>временный VPN</b> (см. блок «Перед стартом»), иначе Claude не установится и не войдёт в аккаунт из России.</div>
+  <p>Claude Code — это Claude, который живёт прямо в Терминале и умеет выполнять команды. Ставится одной строкой (нативный установщик, ничего заранее не нужно). Выбери свою систему:</p>
+  <div class="grid2">
+    <div class="callout c-gold" style="margin:0">
+      <b>🍎 macOS</b>
+      <p style="margin:8px 0 4px">Открыть терминал: <kbd>⌘ Пробел</kbd> → набери <b>Терминал</b> → Enter.</p>
+      <p style="margin:4px 0">Вставь и запусти:</p>
+      <pre style="margin:6px 0"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+    </div>
+    <div class="callout c-gold" style="margin:0">
+      <b>🪟 Windows</b>
+      <p style="margin:8px 0 4px">Открыть терминал: клавиша <kbd>Win</kbd> → набери <b>PowerShell</b> → Enter (именно PowerShell, не CMD).</p>
+      <p style="margin:4px 0">Вставь и запусти:</p>
+      <pre style="margin:6px 0"><code>irm https://claude.ai/install.ps1 | iex</code></pre>
+      <p style="margin:4px 0;font-size:14px;color:var(--mut)">Если ругается на политику запуска — сначала выполни:</p>
+      <pre style="margin:6px 0"><code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code></pre>
+    </div>
+  </div>
+  <p style="margin-top:14px">Дальше на обеих системах одинаково — запусти и войди в аккаунт Anthropic (откроется браузер):</p>
+  <pre><code>claude</code></pre>
+  <div class="callout c-warn">Если не сработало — точную инструкцию под свою систему бери на официальной странице: <a class="link" href="https://code.claude.com/docs/en/setup" target="_blank">code.claude.com/docs/setup</a>. Нужна подписка Claude (Pro/Max) или ключ Anthropic API.</div>
+</div>
+
+<!-- STEP 5 -->
+<h2><span class="stepnum">5</span> Отдай Claude ключ и промпт</h2>
+<div class="card">
+  <p>В запущенном <code>claude</code> вставь этот готовый промпт (замени <span class="kpill">ВСТАВЬ_СВОЙ_КЛЮЧ</span> на ключ из шага 3):</p>
+  <pre><code>Вот мой API-ключ от хостинга Aeza: ВСТАВЬ_СВОЙ_КЛЮЧ
+
+Подними мне личный VPN. План:
+1) Сначала проверь ключ: GET https://my.aeza.net/api/services
+   с заголовком "X-API-Key: КЛЮЧ" — должен вернуть JSON (200).
+2) Посмотри тарифы GET /services/products и образы GET /os.
+3) Закажи самый дешёвый VPS в ЗАГРАНИЧНОЙ локации
+   (Нидерланды/Швеция/Германия), Ubuntu 24.04, term:"hour",
+   method:"balance". Эндпоинт POST /services/orders.
+4) Дождись активации, поставь root-пароль через reinstall
+   (os передавать СТРОКОЙ-slug "ubuntu_2404", не числом!).
+5) Зайди по SSH и установи VLESS Reality (Xray-core) на порт 443,
+   flow xtls-rprx-vision, SNI www.microsoft.com. В конфиг Xray
+   добавь TCP keepalive, чтобы соединение не отваливалось в простое:
+   в каждый inbound streamSettings.sockopt
+   {tcpKeepAliveInterval:15, tcpKeepAliveIdle:30, tcpNoDelay:true}
+   и policy.levels."0".connIdle = 300.
+6) ВАЖНО: дай мне команду nc для проверки IP из России
+   (nc -G 5 -z IP 443) — я выключу VPN и проверю, что порт
+   доходит. Настраивай дальше только если IP живой.
+7) Когда всё работает — продли сервер на месяц
+   (POST /services/{id}/prolong term:"month") и включи автопродление.
+   Сгенерируй vless-ссылку и QR-код.</code></pre>
+  <p>Дальше Claude всё делает сам и в нужный момент попросит тебя выключить VPN и выполнить одну короткую команду <code>nc</code> для проверки. В конце выдаст <b>QR-код</b> на Рабочий стол.</p>
+</div>
+
+<!-- GOLDEN RULES -->
+<h2><span class="stepnum">★</span> Золотые правила (без танца с бубном)</h2>
+<div class="card">
+  <p>Эти 5 правил мы вывели на практике — они экономят часы. Можешь прямо показать их Claude.</p>
+  <div class="callout c-gold">
+    <b>1. Проверяй ключ ДО всего.</b> Базовый адрес API — <code>https://my.aeza.net/api</code>, заголовок <code>X-API-Key: КЛЮЧ</code>.
+    Тест: <code>GET /services</code> должен вернуть <code>200</code> и JSON. Адрес <code>core.aeza.net</code> не существует — не трать на него время.
+  </div>
+  <div class="callout c-gold">
+    <b>2. Проверяй IP сервера из России ДО настройки.</b> Главная причина «всё сломано»: IP сервера заблокирован РКН. <u>Выключи VPN</u> и выполни в терминале:
+    <div class="grid2" style="margin-top:10px">
+      <div><b style="font-size:14px">🍎 macOS — Терминал</b><pre style="margin:6px 0"><code>nc -G 5 -z АДРЕС 443</code></pre></div>
+      <div><b style="font-size:14px">🪟 Windows — PowerShell</b><pre style="margin:6px 0"><code>Test-NetConnection АДРЕС -Port 443</code></pre></div>
+    </div>
+    <span class="arrow">⛔ таймаут / <code>TcpTestSucceeded: False</code></span> → IP мёртв, снеси сервер и бери другой.<br>
+    <span style="color:var(--green);font-weight:700">✅ succeeded! / <code>TcpTestSucceeded: True</code></span> → IP живой, можно настраивать.
+  </div>
+  <div class="callout c-gold">
+    <b>3. В <code>reinstall</code> поле <code>os</code> — это СТРОКА-slug</b> (<code>"ubuntu_2404"</code>), а не число. Иначе ошибка <code>os must be a string</code>.
+  </div>
+  <div class="callout c-gold">
+    <b>4. Бери сначала почасовой тариф</b> (<code>term:"hour"</code>, ~4 ₽/час) — чтобы тест «мёртвого» IP стоил копейки. Сервер удалится сам через час, если не продлить.
+  </div>
+  <div class="callout c-gold">
+    <b>5. Когда заработало — закрепи сервер:</b> <code>POST /services/{id}/prolong</code> с <code>term:"month"</code> и включи автопродление <code>PUT /services/{id} {autoProlong:true}</code>. Иначе пропадёт.
+  </div>
+  <div class="callout c-gold">
+    <b>6. Против обрывов — TCP keepalive в конфиге Xray.</b> В каждый inbound <code>streamSettings.sockopt</code> добавь <code>{tcpKeepAliveInterval:15, tcpKeepAliveIdle:30, tcpNoDelay:true}</code> и <code>policy.levels."0".connIdle = 300</code>. Соединение перестаёт «отмирать» в простое. На клиенте дополнительно включи <b>Fragment</b> (фрагментацию TLS).
+  </div>
+  <p style="color:var(--mut);font-size:14px">Заметка: у API-ключа Aeza часть аккаунт-эндпоинтов (<code>/account</code>, <code>changePassword</code>) может отдавать <code>proxy_internal_server_error</code> — это нормально, заказ и reinstall при этом работают.</p>
+</div>
+
+<!-- STEP 6 -->
+<h2><span class="stepnum">6</span> Подключи телефон через Hiddify</h2>
+<div class="card">
+  <p>Скачай в App Store приложение <b>Hiddify</b> (или v2RayTun — оба тянут свежий Reality). Дальше:</p>
+  <div class="grid2">
+    <div class="callout c-ok" style="margin:0"><b>① Импорт конфига</b><br>Открой QR-код с Рабочего стола (его сделал Claude) → в Hiddify нажми <b>«+»</b> → <b>«Сканировать QR»</b> → наведи камеру.</div>
+    <div class="callout c-ok" style="margin:0"><b>② Режим VPN</b><br>В настройках Hiddify «Режим службы» = <b>VPN</b> (не «Прокси»), «Строгая маршрутизация» = вкл.</div>
+    <div class="callout c-ok" style="margin:0"><b>③ Убери помехи</b><br>Выключи <b>iCloud Private Relay</b> (Настройки → твоё имя → iCloud → Частный узел). Удали старые VPN-профили.</div>
+    <div class="callout c-ok" style="margin:0"><b>④ Подключись</b><br>Большая кнопка → «Подключено». Разреши VPN (Face ID).</div>
+  </div>
+  <div class="callout c-warn"><b>Настройки стабильности (чтобы не отваливался):</b>
+    <ul style="margin:8px 0 0">
+      <li><b>Трюки TLS → Включить фрагментацию</b> — главное против обрывов от DPI (и лечит «на Wi-Fi не работает»).</li>
+      <li><b>Общие → Интервал теста URL → 1 минута</b> — быстрее замечает обрыв и сам переподключается.</li>
+      <li><b>Общие → Режим отладки → выключить</b> — чтобы не грузил приложение.</li>
+      <li><b>Один VPN за раз:</b> полностью выйди (⌘Q) из других VPN (TurboVPN) — два туннеля конфликтуют, отсюда таймаут.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- CHECK -->
+<h2><span class="stepnum">✓</span> Проверка результата</h2>
+<div class="card">
+  <p>Открой браузер в режиме <b>инкогнито</b> (чтобы без кэша) и зайди на <a class="link" href="https://ipinfo.io" target="_blank">ipinfo.io</a>. Должна показаться <b>заграница</b> (страна твоего сервера), а не Россия.</p>
+  <div class="callout c-ok"><b>Показало заграницу — победа 🎉</b> Свой VPN готов, ты больше не зависишь от чужих приложений.</div>
+</div>
+
+<!-- TROUBLESHOOTING -->
+<h2><span class="stepnum">?</span> Если что-то не так</h2>
+<div class="card">
+  <table>
+    <tr><th>Симптом</th><th>Что делать</th></tr>
+    <tr><td><b>На мобильной сети идёт, на домашнем Wi-Fi нет</b></td><td>Домашний провайдер режет порт. Попроси Claude добавить запасные порты <b>8443 / 2053</b> и дать новый QR. Тест: <code>nc -G 5 -z IP 8443</code>.</td></tr>
+    <tr><td><b>Браузер показывает Россию, хотя VPN включён</b></td><td>Открой <b>приватное окно</b> (кэш). Проверь режим Hiddify = <b>VPN</b>. Выключи <b>Private Relay</b> в Safari.</td></tr>
+    <tr><td><b>Вообще не подключается (таймаут)</b></td><td>Сделай тест <code>nc</code> по IP. Если и порт 22, и 443 в таймауте — IP сервера мёртв, бери новый сервер.</td></tr>
+    <tr><td><b>Соединение рвётся / «прыгает»</b></td><td>Включи в клиенте <b>Fragment</b> (фрагментацию TLS) — помогает против домашнего DPI.</td></tr>
+    <tr><td><b>Таймаут, хотя раньше работало</b></td><td>Проверь, что <b>не запущен второй VPN</b> (например, TurboVPN). Два VPN одновременно конфликтуют — таймаут. Полностью выйди из лишнего приложения (⌘Q) и подключайся одним.</td></tr>
+  </table>
+  <p style="color:var(--mut);font-size:14px;margin-top:12px">Команда проверки порта: 🍎 <code>nc -G 5 -z IP ПОРТ</code> &nbsp;·&nbsp; 🪟 <code>Test-NetConnection IP -Port ПОРТ</code>. QR-файл Claude кладёт на <b>Рабочий стол</b> (Mac: <code>~/Desktop</code>, Windows: <code>C:\Users\Имя\Desktop</code>).</p>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:4px">💰 Сколько стоит и продление</h3>
+  <ul>
+    <li>Сервер: <b>~590 ₽/мес</b> (1 vCPU / 2 GB — для VPN с запасом).</li>
+    <li>Автопродление списывает с баланса само — держи на балансе пару сотен про запас.</li>
+    <li>Один сервер тянет несколько устройств (телефон + мак + раздача).</li>
+  </ul>
+</div>
+
+<p style="text-align:center;margin-top:30px">
+  <a class="btn" href="https://aeza.net/?ref=867685" target="_blank">→ Начать: зарегистрироваться на Aeza</a>
+</p>
+
+<div class="foot">
+  Гайд подготовлен под реальный кейс (Россия, 2026). Протокол VLESS&nbsp;Reality, хостинг Aeza, клиент Hiddify, настройку выполняет Claude&nbsp;Code.<br>
+  Чтобы сохранить как PDF: меню браузера → «Печать» → «Сохранить как PDF».
+</div>
+
+</div>
+</body>
+</html>
